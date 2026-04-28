@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inicio</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="splash-screen">
+  <div class="splash-bg"></div>
+  <div id="particles"></div>
+  <div class="splash-content">
+    <div class="splash-logo">⚡</div>
+    <h1 class="splash-title">Panel de Seguimiento</h1>
+    <p class="splash-sub">Sistema de evaluación semanal</p>
+    <p class="splash-dev">Developed by <span>Alex Diaz</span></p>
+    <button class="btn-enter" onclick="window.location.href='app.html'">Entrar al panel</button>
+  </div>
+
+  <script>
+    // Partículas en splash
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.width = Math.random() * 4 + 1 + 'px';
+      p.style.height = p.style.width;
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = `hsl(${Math.random() * 60 + 200}, 80%, 60%)`;
+      p.style.animationDuration = Math.random() * 10 + 10 + 's';
+      p.style.animationDelay = Math.random() * 5 + 's';
+      container.appendChild(p);
+    }
+  </script>
+</body>
+</html>

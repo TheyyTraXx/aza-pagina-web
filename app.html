@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel de Seguimiento</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- IMAGEN DE FONDO -->
+<div id="imageBg"></div>
+<div id="particles"></div>
+
+<!-- AUDIO BACKGROUND -->
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<header class="app-header">
+  <h1>
+    <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+    </svg>
+    Panel de Seguimiento
+  </h1>
+  <div class="header-right">
+    <span class="week-pill" id="weekLabel"></span>
+    <button class="btn-icon music-toggle" onclick="toggleMusic()" title="Música">
+      <svg id="musicIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18V5l12-2v13M9 18c0 1.657-1.343 3-3 3s-3-1.343-3-3 1.343-3 3-3 3 1.343 3 3zm12-2c0 1.657-1.343 3-3 3s-3-1.343-3-3 1.343-3 3-3 3 1.343 3 3z"/>
+      </svg>
+    </button>
+    <button class="btn-ghost" onclick="showSection('backup', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      Backup
+    </button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('miembros', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+    </svg>
+    Miembros
+  </button>
+  <button onclick="showSection('tabla', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+      <line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="9" y1="21" x2="9" y2="9"/>
+    </svg>
+    Tabla General
+  </button>
+  <button onclick="showSection('calificaciones', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+    </svg>
+    Calificaciones
+  </button>
+  <button onclick="showSection('estadisticas', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="20" x2="12" y2="10"/>
+      <line x1="18" y1="20" x2="18" y2="4"/>
+      <line x1="6" y1="20" x2="6" y2="16"/>
+    </svg>
+    Estadísticas
+  </button>
+  <button onclick="showSection('historial', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/>
+      <line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    Historial
+  </button>
+  <button onclick="showSection('admin', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+    </svg>
+    Admin
+  </button>
+</nav>
+
+<!-- ── MIEMBROS ─────────────────────────────────── -->
+<section id="miembros" class="section active">
+  <div class="members-header">
+    <h2 class="section-title">
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      Miembros
+    </h2>
+    <div class="members-filters" id="memberFilters"></div>
+    <button class="btn-primary" onclick="openModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Añadir miembro
+    </button>
+  </div>
+
+  <div class="summary-row" id="summaryRow"></div>
+
+  <div class="member-list" id="memberList"></div>
+</section>
+
+<!-- ── TABLA GENERAL ───────────────────────────── -->
+<section id="tabla" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+      <line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="9" y1="21" x2="9" y2="9"/>
+    </svg>
+    Tabla General del Equipo
+  </h2>
+  
+  <div class="table-controls">
+    <div class="table-filters">
+      <button class="filter-btn active" onclick="filterTable('all')">Todos</button>
+      <button class="filter-btn" onclick="filterTable('AZA')">AZA</button>
+      <button class="filter-btn" onclick="filterTable('AZD')">AZD</button>
+    </div>
+    <div class="table-sort">
+      <label>Ordenar por:</label>
+      <select id="sortTable" onchange="renderTable()">
+        <option value="rank">Rango</option>
+        <option value="avg">Promedio</option>
+        <option value="name">Nombre</option>
+        <option value="dept">Departamento</option>
+      </select>
+    </div>
+  </div>
+  
+  <div class="table-wrapper">
+    <table class="team-table" id="teamTable">
+      <thead>
+        <tr>
+          <th class="th-pos">#</th>
+          <th class="th-name">Miembro</th>
+          <th class="th-rank">Rango</th>
+          <th class="th-dept">Dept.</th>
+          <th class="th-day">Lun</th>
+          <th class="th-day">Mar</th>
+          <th class="th-day">Mié</th>
+          <th class="th-day">Jue</th>
+          <th class="th-day">Vie</th>
+          <th class="th-day">Sáb</th>
+          <th class="th-day">Dom</th>
+          <th class="th-avg">Media</th>
+          <th class="th-progress">Progreso</th>
+        </tr>
+      </thead>
+      <tbody id="teamTableBody">
+        <!-- Se llena dinámicamente -->
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="table-summary" id="tableSummary"></div>
+</section>
+
+<!-- ── CALIFICACIONES ──────────────────────────── -->
+<section id="calificaciones" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+    </svg>
+    Calificaciones de la semana
+  </h2>
+  <div class="days-tabs" id="daysTabs"></div>
+  <div class="rating-grid" id="ratingGrid"></div>
+  
+  <div class="finalize-day-section">
+    <button class="btn-finalize" id="finalizeDayBtn" onclick="finalizeDay()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <span id="finalizeDayText">Finalizar Día</span>
+    </button>
+    <p class="finalize-hint" id="finalizeHint">Completa todas las calificaciones del día actual</p>
+  </div>
+</section>
+
+<!-- ── ESTADÍSTICAS ────────────────────────────── -->
+<section id="estadisticas" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="20" x2="12" y2="10"/>
+      <line x1="18" y1="20" x2="18" y2="4"/>
+      <line x1="6" y1="20" x2="6" y2="16"/>
+    </svg>
+    Estadísticas de la semana
+  </h2>
+  <div class="global-chart-wrap">
+    <h3>
+      <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      Rendimiento global
+    </h3>
+    <canvas id="globalChart"></canvas>
+  </div>
+  <div class="stats-grid" id="statsGrid"></div>
+</section>
+
+<!-- ── HISTORIAL ──────────────────────────────── -->
+<section id="historial" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/>
+      <line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    Historial de semanas
+  </h2>
+  <div class="history-list" id="historyList"></div>
+</section>
+
+<!-- ── PANEL DE ADMINISTRADOR ───────────────────── -->
+<section id="admin" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+    </svg>
+    Panel de Administrador
+  </h2>
+
+  <div class="admin-grid">
+    <!-- Control de Semana -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <h3>Control de Semana</h3>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-info">
+          <span class="admin-label">Semana actual:</span>
+          <span class="admin-value" id="adminCurrentWeek">-</span>
+        </div>
+        <div class="admin-info">
+          <span class="admin-label">Día actual:</span>
+          <span class="admin-value" id="adminCurrentDay">-</span>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-primary" onclick="openChangeDayModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+            </svg>
+            Cambiar Día
+          </button>
+          <button class="btn-danger" onclick="confirmResetWeek()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+            </svg>
+            Reiniciar Semana
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuración de Medidas -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14"/>
+          <line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/>
+          <line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="1" y1="14" x2="7" y2="14"/>
+          <line x1="9" y1="8" x2="15" y2="8"/>
+          <line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <h3>Configuración de Medidas</h3>
+      </div>
+      <div class="admin-card-body">
+        <div class="config-field">
+          <label>Escala de calificación</label>
+          <div class="config-row">
+            <input type="number" id="configMinScore" value="1" min="0" max="5" />
+            <span>a</span>
+            <input type="number" id="configMaxScore" value="10" min="5" max="20" />
+          </div>
+          <small>Rango actual: 1-10</small>
+        </div>
+        
+        <div class="config-field">
+          <label>Umbral de aprobación</label>
+          <input type="number" id="configPassThreshold" value="6" min="1" max="10" />
+          <small>Calificación mínima para considerar aprobado</small>
+        </div>
+
+        <div class="config-field">
+          <label>Días de la semana</label>
+          <div class="config-days">
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Lunes
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Martes
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Miércoles
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Jueves
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Viernes
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Sábado
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" checked disabled /> Domingo
+            </label>
+          </div>
+          <small>Días activos para calificación (todos requeridos)</small>
+        </div>
+
+        <div class="admin-actions">
+          <button class="btn-primary" onclick="saveConfig()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Guardar Configuración
+          </button>
+          <button class="btn-ghost" onclick="resetConfig()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+            </svg>
+            Restaurar Predeterminado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas del Sistema -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="20" x2="12" y2="10"/>
+          <line x1="18" y1="20" x2="18" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="16"/>
+        </svg>
+        <h3>Estadísticas del Sistema</h3>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-stats-grid">
+          <div class="admin-stat">
+            <div class="admin-stat-value" id="adminTotalMembers">0</div>
+            <div class="admin-stat-label">Total Miembros</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-value" id="adminTotalRatings">0</div>
+            <div class="admin-stat-label">Calificaciones</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-value" id="adminWeeksArchived">0</div>
+            <div class="admin-stat-label">Semanas Archivadas</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-value" id="adminStorageUsed">0 KB</div>
+            <div class="admin-stat-label">Almacenamiento</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <h3>Acciones Rápidas</h3>
+      </div>
+      <div class="admin-card-body">
+        <div class="admin-actions-list">
+          <button class="admin-action-btn" onclick="forceExportWeek()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            <span>Exportar Semana Actual</span>
+          </button>
+          <button class="admin-action-btn" onclick="sendTestDiscord()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            <span>Probar Webhook Discord</span>
+          </button>
+          <button class="admin-action-btn" onclick="clearCache()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+            </svg>
+            <span>Limpiar Caché</span>
+          </button>
+          <button class="admin-action-btn" onclick="recalculateStats()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+            </svg>
+            <span>Recalcular Estadísticas</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BACKUP ────────────────────────────────── -->
+<section id="backup" class="section">
+  <h2 class="section-title">
+    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+      <polyline points="17 21 17 13 7 13 7 21"/>
+      <polyline points="7 3 7 8 15 8"/>
+    </svg>
+    Backup & Restore
+  </h2>
+  <div class="backup-box">
+    <h3>Exportar datos</h3>
+    <div class="backup-actions">
+      <button class="btn-primary" onclick="exportData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Exportar JSON
+      </button>
+      <button class="btn-ghost" onclick="copyExport()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        Copiar
+      </button>
+      <button class="btn-primary" onclick="sendDiscordReport()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Enviar a Discord
+      </button>
+    </div>
+    <textarea class="backup-textarea" id="exportText" readonly placeholder="Los datos exportados aparecerán aquí..."></textarea>
+    <h3 style="margin-top:1.5rem">Importar datos</h3>
+    <div class="backup-actions">
+      <button class="btn-primary" onclick="importData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        Importar JSON
+      </button>
+      <button class="btn-danger" onclick="clearAllData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+        </svg>
+        Borrar todo
+      </button>
+    </div>
+    <textarea class="backup-textarea" id="importText" placeholder="Pega aquí el JSON exportado..."></textarea>
+  </div>
+</section>
+
+<!-- ── MODAL AÑADIR MIEMBRO ────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nuevo Miembro</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="f-name" placeholder="Nombre completo..." />
+    </div>
+
+    <div class="field">
+      <label>ID / IC</label>
+      <input type="text" id="f-ic" placeholder="Ej: #00123" />
+    </div>
+
+    <div class="field">
+      <label>Departamento</label>
+      <select id="f-dept">
+        <option value="AZA">AZA</option>
+        <option value="AZD">AZD</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Rango</label>
+      <div class="rank-slider-wrap">
+        <div class="rank-labels" id="rankLabels"></div>
+        <input type="range" id="f-rank" min="0" max="5" step="1" value="0"
+          oninput="updateRankDisplay(this.value)" />
+        <div class="rank-value-display" id="rankDisplay"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1.5rem;">
+      <button class="btn-sm" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="submitMember()">Guardar miembro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL CAMBIAR RANGO ────────────────────── -->
+<div class="modal-overlay" id="rankModalOverlay" onclick="closeRankModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Cambiar rango</h2>
+      <button class="modal-close" onclick="closeRankModal()">✕</button>
+    </div>
+    
+    <div id="rankModalContent">
+      <!-- Se llena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL EDITAR MIEMBRO COMPLETO ────────────── -->
+<div class="modal-overlay" id="editModalOverlay" onclick="closeEditModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Editar Miembro</h2>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    
+    <div id="editModalContent">
+      <!-- Se llena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL MENÚ DE AJUSTES ────────────────────── -->
+<div class="modal-overlay" id="memberMenuOverlay" onclick="closeMemberMenuOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Ajustes del Miembro</h2>
+      <button class="modal-close" onclick="closeMemberMenu()">✕</button>
+    </div>
+    
+    <div id="memberMenuContent">
+      <!-- Se llena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL CAMBIAR DÍA ────────────────────── -->
+<div class="modal-overlay" id="changeDayModal" onclick="closeChangeDayModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Cambiar Día Actual</h2>
+      <button class="modal-close" onclick="closeChangeDayModal()">✕</button>
+    </div>
+    
+    <div class="field">
+      <label>Selecciona el día</label>
+      <div class="day-selector">
+        <button class="day-select-btn" onclick="selectDay(0)">Lunes</button>
+        <button class="day-select-btn" onclick="selectDay(1)">Martes</button>
+        <button class="day-select-btn" onclick="selectDay(2)">Miércoles</button>
+        <button class="day-select-btn" onclick="selectDay(3)">Jueves</button>
+        <button class="day-select-btn" onclick="selectDay(4)">Viernes</button>
+        <button class="day-select-btn" onclick="selectDay(5)">Sábado</button>
+        <button class="day-select-btn" onclick="selectDay(6)">Domingo</button>
+      </div>
+    </div>
+    
+    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <p style="font-size: 0.85rem; color: var(--muted); text-align: center;">
+        Día actual: <strong id="currentDayDisplay" style="color: var(--neon);">-</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="db.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+//  GLOBALS
+// ═══════════════════════════════════════════════════
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+let currentDay = 0;
+let globalChart = null;
+let currentMemberForRankChange = null;
+let currentFilter = 'all';
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+function init() {
+  DB.checkAndResetWeek();
+  updateWeekLabel();
+  buildRankLabels();
+  updateRankDisplay(0);
+  renderMemberFilters();
+  renderSummary();
+  renderMembers();
+  renderDaysTabs();
+  createParticles();
+  
+  // Iniciar siempre en Lunes
+  currentDay = 0;
+  
+  // Debug: Verificar miembros en localStorage
+  const members = DB.getMembers();
+  if (members.length === 0) {
+    console.warn('⚠️ No hay miembros en la base de datos');
+  } else {
+    console.log('✅ Miembros cargados:', members.length);
+  }
+}
+init();
+
+// Control de música
+let musicPlaying = false;
+function toggleMusic() {
+  const music = document.getElementById('bgMusic');
+  const icon = document.getElementById('musicIcon');
+  
+  if (musicPlaying) {
+    music.pause();
+    icon.style.opacity = '0.5';
+    musicPlaying = false;
+  } else {
+    music.play();
+    icon.style.opacity = '1';
+    musicPlaying = true;
+  }
+}
+
+function updateWeekLabel() {
+  const weekLabel = document.getElementById('weekLabel');
+  const weekKey = DB.getCurrentWeekKey();
+  
+  weekLabel.textContent = `Semana ${weekKey}`;
+  weekLabel.style.background = '';
+  weekLabel.style.color = '';
+  weekLabel.style.fontWeight = '';
+  weekLabel.title = 'Semana actual';
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'estadisticas') { renderStats(); renderGlobalChart(); }
+  if (id === 'calificaciones') { renderDaysTabs(); renderRatingGrid(); }
+  if (id === 'historial') renderHistory();
+  if (id === 'backup') document.getElementById('exportText').value = '';
+  if (id === 'tabla') renderTable();
+  if (id === 'admin') { updateAdminPanel(); loadConfig(); }
+}
+
+// ═══════════════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════════════
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.width = Math.random() * 4 + 1 + 'px';
+    p.style.height = p.style.width;
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = `hsl(${Math.random() * 60 + 200}, 80%, 60%)`;
+    p.style.animationDuration = Math.random() * 10 + 10 + 's';
+    p.style.animationDelay = Math.random() * 5 + 's';
+    container.appendChild(p);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL AÑADIR MIEMBRO
+// ═══════════════════════════════════════════════════
+function openModal() {
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-ic').value   = '';
+  document.getElementById('f-dept').value = 'AZA';
+  document.getElementById('f-rank').value = '0';
+  updateRankDisplay(0);
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-name').focus(), 200);
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function buildRankLabels() {
+  document.getElementById('rankLabels').innerHTML =
+    window.RANKS.map(r => `<span>${r.label}</span>`).join('');
+}
+
+function updateRankDisplay(val) {
+  const rank = window.RANKS[val];
+  const slider = document.getElementById('f-rank');
+  const pct = (val / (window.RANKS.length - 1)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+  document.getElementById('rankDisplay').innerHTML =
+    `<span style="color:${rank.color}">${rank.label}</span>`;
+}
+
+function submitMember() {
+  const name = document.getElementById('f-name').value.trim();
+  const ic   = document.getElementById('f-ic').value.trim();
+  const dept = document.getElementById('f-dept').value;
+  const rank = parseInt(document.getElementById('f-rank').value);
+
+  if (!name) { document.getElementById('f-name').focus(); return; }
+
+  DB.addMember({ name, rank, dept, ic });
+  closeModal();
+  renderSummary();
+  renderMembers();
+  
+  // Animación especial de confetti
+  createConfetti();
+  showToast(`✨ ${name} añadido correctamente`, 'success');
+}
+
+// Animación de confetti cuando se añade un miembro
+function createConfetti() {
+  const colors = ['#7c6af7', '#00d4ff', '#ff6af7', '#4caf50', '#f0c040'];
+  const confettiCount = 30;
+  
+  for (let i = 0; i < confettiCount; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+    confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+    document.body.appendChild(confetti);
+    
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL CAMBIAR RANGO
+// ═══════════════════════════════════════════════════
+function openRankModal(memberId) {
+  currentMemberForRankChange = memberId;
+  const member = DB.getMember(memberId);
+  if (!member) return;
+  
+  const currentRank = window.RANKS[member.rank] || window.RANKS[0];
+  
+  document.getElementById('rankModalContent').innerHTML = `
+    <p style="margin-bottom:1.2rem;color:var(--text)">Cambiar rango de <strong>${member.name}</strong></p>
+    <p style="margin-bottom:1rem;color:var(--muted);font-size:0.85rem">Rango actual: <span style="color:${currentRank.color}">${currentRank.label}</span></p>
+    
+    <div class="rank-slider-wrap">
+      <div class="rank-labels" id="rankModalLabels"></div>
+      <input type="range" id="rankModalSlider" min="0" max="5" step="1" value="${member.rank}"
+        oninput="updateRankModalDisplay(this.value)" />
+      <div class="rank-value-display" id="rankModalDisplay"></div>
+    </div>
+    
+    <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1.5rem;">
+      <button class="btn-sm" onclick="closeRankModal()">Cancelar</button>
+      <button class="btn-primary" onclick="submitRankChange()">Guardar cambio</button>
+    </div>
+  `;
+  
+  // Construir labels
+  document.getElementById('rankModalLabels').innerHTML =
+    window.RANKS.map(r => `<span>${r.label}</span>`).join('');
+  
+  updateRankModalDisplay(member.rank);
+  document.getElementById('rankModalOverlay').classList.add('open');
+}
+
+function updateRankModalDisplay(val) {
+  const rank = window.RANKS[val];
+  const slider = document.getElementById('rankModalSlider');
+  const pct = (val / (window.RANKS.length - 1)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+  document.getElementById('rankModalDisplay').innerHTML =
+    `<span style="color:${rank.color}">${rank.label}</span>`;
+}
+
+function submitRankChange() {
+  if (!currentMemberForRankChange) return;
+  const newRank = parseInt(document.getElementById('rankModalSlider').value);
+  
+  DB.updateMember(currentMemberForRankChange, { rank: newRank });
+  closeRankModal();
+  renderSummary();
+  renderMembers();
+  renderRatingGrid();
+  showToast('Rango actualizado', 'success');
+}
+
+function closeRankModal() {
+  document.getElementById('rankModalOverlay').classList.remove('open');
+  currentMemberForRankChange = null;
+}
+
+function closeRankModalOutside(e) {
+  if (e.target === document.getElementById('rankModalOverlay')) closeRankModal();
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL EDITAR MIEMBRO COMPLETO
+// ═══════════════════════════════════════════════════
+function openEditModal(memberId) {
+  const member = DB.getMember(memberId);
+  if (!member) return;
+  
+  const currentRank = window.RANKS[member.rank] || window.RANKS[0];
+  
+  document.getElementById('editModalContent').innerHTML = `
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" id="edit-name" value="${member.name}" />
+    </div>
+    
+    <div class="field">
+      <label>ID / IC</label>
+      <input type="text" id="edit-ic" value="${member.ic || ''}" placeholder="Ej: #00123" />
+    </div>
+    
+    <div class="field">
+      <label>Departamento</label>
+      <select id="edit-dept">
+        <option value="AZA" ${member.dept === 'AZA' ? 'selected' : ''}>AZA</option>
+        <option value="AZD" ${member.dept === 'AZD' ? 'selected' : ''}>AZD</option>
+      </select>
+    </div>
+    
+    <div class="field">
+      <label>Rango</label>
+      <div class="rank-slider-wrap">
+        <div class="rank-labels" id="editRankLabels"></div>
+        <input type="range" id="edit-rank" min="0" max="5" step="1" value="${member.rank}"
+          oninput="updateEditRankDisplay(this.value)" />
+        <div class="rank-value-display" id="editRankDisplay"></div>
+      </div>
+    </div>
+    
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
+      <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:0.5rem;">Estadísticas</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.85rem;">
+        <div>ID: <span style="color:var(--neon);font-family:monospace">${member.id}</span></div>
+        <div>Creado: <span style="color:var(--muted)">${new Date(member.createdAt).toLocaleDateString('es')}</span></div>
+      </div>
+    </div>
+    
+    <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1.5rem;">
+      <button class="btn-sm" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn-primary" onclick="submitEditMember(${memberId})">Guardar cambios</button>
+    </div>
+  `;
+  
+  // Construir labels del slider
+  document.getElementById('editRankLabels').innerHTML =
+    window.RANKS.map(r => `<span>${r.label}</span>`).join('');
+  
+  updateEditRankDisplay(member.rank);
+  document.getElementById('editModalOverlay').classList.add('open');
+}
+
+function updateEditRankDisplay(val) {
+  const rank = window.RANKS[val];
+  const slider = document.getElementById('edit-rank');
+  const pct = (val / (window.RANKS.length - 1)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+  document.getElementById('editRankDisplay').innerHTML =
+    `<span style="color:${rank.color}">${rank.label}</span>`;
+}
+
+function submitEditMember(memberId) {
+  const name = document.getElementById('edit-name').value.trim();
+  const ic   = document.getElementById('edit-ic').value.trim();
+  const dept = document.getElementById('edit-dept').value;
+  const rank = parseInt(document.getElementById('edit-rank').value);
+  
+  if (!name) { showToast('El nombre es obligatorio', 'error'); return; }
+  
+  DB.updateMember(memberId, { name, ic, dept, rank });
+  closeEditModal();
+  renderSummary();
+  renderMembers();
+  renderRatingGrid();
+  showToast('Miembro actualizado', 'success');
+}
+
+function closeEditModal() {
+  document.getElementById('editModalOverlay').classList.remove('open');
+}
+
+function closeEditModalOutside(e) {
+  if (e.target === document.getElementById('editModalOverlay')) closeEditModal();
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL MENÚ DE AJUSTES DEL MIEMBRO
+// ═══════════════════════════════════════════════════
+function openMemberMenu(memberId, event) {
+  if (event) event.stopPropagation();
+  
+  const member = DB.getMember(memberId);
+  if (!member) return;
+  
+  const rank = window.RANKS[member.rank] || window.RANKS[0];
+  const initials = member.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+  
+  // Calcular estadísticas
+  const scores = [];
+  for (let d = 0; d < 7; d++) {
+    const r = DB.getRating(d, member.id);
+    if (r && r.score) scores.push(r.score);
+  }
+  const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : '—';
+  
+  document.getElementById('memberMenuContent').innerHTML = `
+    <div class="member-menu-hero">
+      <div class="member-menu-bg-pattern"></div>
+      <div class="member-menu-avatar-wrap">
+        <div class="member-menu-avatar">${initials}</div>
+        <div class="member-menu-avatar-ring"></div>
+        <div class="member-menu-avatar-ring-2"></div>
+      </div>
+      <h3 class="member-menu-name">${member.name}</h3>
+      <p class="member-menu-rank" style="color:${rank.color};">
+        <span class="rank-icon">⭐</span> ${rank.label}
+      </p>
+      ${member.dept ? `<p class="member-menu-dept">${member.dept}</p>` : ''}
+      ${member.ic ? `<p class="member-menu-ic">${member.ic}</p>` : ''}
+    </div>
+    
+    <div class="member-menu-stats">
+      <div class="stat-item">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <div class="stat-label">Media Semanal</div>
+          <div class="stat-value">${avg}<span class="stat-unit">/10</span></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">📅</div>
+        <div class="stat-content">
+          <div class="stat-label">Días Evaluados</div>
+          <div class="stat-value">${scores.length}<span class="stat-unit">/7</span></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="member-menu-progress">
+      <div class="progress-label">
+        <span>Progreso Semanal</span>
+        <span>${Math.round(scores.length / 7 * 100)}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${scores.length / 7 * 100}%"></div>
+      </div>
+    </div>
+    
+    <div class="member-menu-actions">
+      <button class="menu-action-btn edit-btn" onclick="closeMemberMenu(); openEditModal(${memberId});">
+        <span class="btn-icon">✏️</span>
+        <span class="btn-text">Editar Información</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      
+      <button class="menu-action-btn rank-btn" onclick="closeMemberMenu(); openRankModal(${memberId});">
+        <span class="btn-icon">🔼🔽</span>
+        <span class="btn-text">Cambiar Rango</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      
+      <button class="menu-action-btn delete-btn" onclick="closeMemberMenu(); removeMember(${memberId});">
+        <span class="btn-icon">🗑️</span>
+        <span class="btn-text">Eliminar Miembro</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      
+      <button class="menu-action-btn cancel-btn" onclick="closeMemberMenu()">
+        <span class="btn-icon">✕</span>
+        <span class="btn-text">Cancelar</span>
+      </button>
+    </div>
+  `;
+  
+  document.getElementById('memberMenuOverlay').classList.add('open');
+}
+
+function closeMemberMenu() {
+  document.getElementById('memberMenuOverlay').classList.remove('open');
+}
+
+function closeMemberMenuOutside(e) {
+  if (e.target === document.getElementById('memberMenuOverlay')) closeMemberMenu();
+}
+
+// ═══════════════════════════════════════════════════
+//  FILTROS Y RESUMEN
+// ═══════════════════════════════════════════════════
+function renderMemberFilters() {
+  const filters = document.getElementById('memberFilters');
+  filters.innerHTML = `
+    <button class="filter-btn active" onclick="filterMembers('all')">Todos</button>
+    <button class="filter-btn" onclick="filterMembers('AZA')">AZA</button>
+    <button class="filter-btn" onclick="filterMembers('AZD')">AZD</button>
+    ${window.RANKS.map(r => `<button class="filter-btn" onclick="filterMembers('rank${r.value}')">${r.label}</button>`).join('')}
+  `;
+}
+
+function filterMembers(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderMembers();
+}
+
+function renderSummary() {
+  const members = DB.getMembers();
+  let totalScore = 0, totalEntries = 0;
+  members.forEach(m => {
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      if (r && r.score) { totalScore += r.score; totalEntries++; }
+    }
+  });
+  const avg = totalEntries > 0 ? (totalScore / totalEntries).toFixed(1) : 0;
+  const completed = members.filter(m => {
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      if (!r || r.score === undefined) return false;
+    }
+    return true;
+  }).length;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-card">
+      <div class="sc-label">Miembros</div>
+      <div class="sc-value">${members.length}</div>
+      <div class="sc-sub">${members.filter(m => m.dept === 'AZA').length} AZA, ${members.filter(m => m.dept === 'AZD').length} AZD</div>
+    </div>
+    <div class="summary-card">
+      <div class="sc-label">Media Global</div>
+      <div class="sc-value">${avg}</div>
+      <div class="sc-sub">${totalEntries} calificaciones</div>
+    </div>
+    <div class="summary-card">
+      <div class="sc-label">Semana completada</div>
+      <div class="sc-value">${completed}</div>
+      <div class="sc-sub">de ${members.length} miembros</div>
+    </div>
+    <div class="summary-card">
+      <div class="sc-label">Día actual</div>
+      <div class="sc-value">${DAYS[currentDay]}</div>
+      <div class="sc-sub">${new Date().toLocaleDateString('es')}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER MIEMBROS CON BOTONES DE CAMBIO DE RANGO
+// ══════════════════════════════════════════��════════
+function renderMembers() {
+  const list = document.getElementById('memberList');
+  let members = DB.getMembers();
+  
+  if (currentFilter !== 'all') {
+    if (currentFilter === 'AZA' || currentFilter === 'AZD') {
+      members = members.filter(m => m.dept === currentFilter);
+    } else if (currentFilter.startsWith('rank')) {
+      const rankNum = parseInt(currentFilter.replace('rank', ''));
+      members = members.filter(m => m.rank === rankNum);
+    }
+  }
+
+  if (members.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <p>No hay miembros que coincidan con el filtro.</p>
+      </div>`;
+    return;
+  }
+
+  try {
+    // Calcular promedio de cada miembro para ordenar
+    const membersWithAvg = members.map(m => {
+      const scores = [];
+      for (let d = 0; d < 7; d++) {
+        const r = DB.getRating(d, m.id);
+        if (r && r.score) scores.push(r.score);
+      }
+      const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length) : 0;
+      return { ...m, avgScore: avg, scores: scores };
+    });
+    
+    // Ordenar primero por rango (de mayor a menor: 5=Responsable, 4=Adm, etc.)
+    // Luego por promedio (de mayor a menor)
+    membersWithAvg.sort((a, b) => {
+      if (b.rank !== a.rank) {
+        return b.rank - a.rank; // Mayor rango primero
+      }
+      return b.avgScore - a.avgScore; // Dentro del mismo rango, mayor promedio primero
+    });
+    
+    list.innerHTML = membersWithAvg.map((m, idx) => {
+      // Validar datos del miembro
+      if (!m || !m.id || !m.name) {
+        console.error('Miembro con datos inválidos:', m);
+        return '';
+      }
+      
+      const rank = window.RANKS[m.rank] || window.RANKS[0];
+      const initials = m.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+      const avg = m.avgScore > 0 ? m.avgScore.toFixed(1) : '—';
+      const fillWidth = m.scores.length > 0 ? (m.scores.length / 7 * 100) + '%' : '0%';
+      
+      // Calcular posición dentro del mismo rango para badges
+      const sameRankMembers = membersWithAvg.filter(mem => mem.rank === m.rank);
+      const positionInRank = sameRankMembers.findIndex(mem => mem.id === m.id) + 1;
+      
+      // Añadir badge de posición solo para top 3 dentro de cada rango
+      let positionBadge = '';
+      if (positionInRank === 1 && m.avgScore > 0 && sameRankMembers.length > 1) {
+        positionBadge = `<span class="position-badge gold">🥇 Top ${rank.label}</span>`;
+      } else if (positionInRank === 2 && m.avgScore > 0 && sameRankMembers.length > 2) {
+        positionBadge = `<span class="position-badge silver">🥈 #2</span>`;
+      } else if (positionInRank === 3 && m.avgScore > 0 && sameRankMembers.length > 3) {
+        positionBadge = `<span class="position-badge bronze">🥉 #3</span>`;
+      }
+
+      return `
+      <div class="member-card ${positionInRank === 1 && m.avgScore > 0 ? 'top-member' : ''}" style="animation-delay:${idx * 0.05}s" onclick="openMemberMenu(${m.id}, event)">
+        ${positionBadge}
+        <div class="card-top">
+          <div style="display:flex;align-items:center;gap:0.8rem;flex:1">
+            <div class="card-avatar">${initials}</div>
+            <div class="card-info">
+              <div class="card-name">${m.name}</div>
+              ${m.ic ? `<div class="card-id">${m.ic}</div>` : ''}
+            </div>
+          </div>
+          <button class="btn-sm" onclick="event.stopPropagation(); openMemberMenu(${m.id}, event)" title="Ajustes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+            </svg>
+          </button>
+        </div>
+        <div class="card-badges">
+          <span class="badge badge-rank" style="color:${rank.color};border-color:${rank.color}40;background:${rank.color}18">
+            ${rank.label}
+          </span>
+          ${m.dept ? `<span class="badge badge-dept">${m.dept}</span>` : ''}
+        </div>
+        <div class="card-avg">
+          <span class="card-avg-label">Media semanal</span>
+          <span class="card-avg-val">${avg}</span>
+        </div>
+        <div class="card-mini-bar">
+          <div class="card-mini-bar-fill" style="width:${fillWidth}"></div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (error) {
+    console.error('Error al renderizar miembros:', error);
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Error al cargar miembros. Abre la consola (F12) para más detalles.</p>
+      </div>`;
+  }
+}
+
+function removeMember(id) {
+  if (!confirm('¿Eliminar este miembro? Sus calificaciones históricas se conservarán.')) return;
+  DB.removeMember(id);
+  renderSummary();
+  renderMembers();
+  renderRatingGrid();
+  showToast('Miembro eliminado', 'success');
+}
+
+// ═══════════════════════════════════════════════════
+//  CALIFICACIONES
+// ═══════════════════════════════════════════════════
+function renderDaysTabs() {
+  const tabs = document.getElementById('daysTabs');
+  const members = DB.getMembers();
+  tabs.innerHTML = DAYS.map((d, i) => {
+    let done = false;
+    if (members.length > 0) {
+      done = members.every(m => {
+        const r = DB.getRating(i, m.id);
+        return r && r.score !== undefined;
+      });
+    }
+    return `<button class="${i === currentDay ? 'active' : ''} ${done ? 'done' : ''}"
+      onclick="selectDay(${i})">${d}</button>`;
+  }).join('');
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderDaysTabs();
+  renderRatingGrid();
+  updateFinalizeDayButton();
+}
+
+function updateFinalizeDayButton() {
+  const btn = document.getElementById('finalizeDayBtn');
+  const text = document.getElementById('finalizeDayText');
+  const hint = document.getElementById('finalizeHint');
+  const members = DB.getMembers();
+  
+  if (members.length === 0) {
+    btn.disabled = true;
+    btn.classList.add('disabled');
+    hint.textContent = 'Añade miembros primero';
+    return;
+  }
+  
+  // Verificar si todos los miembros del día actual tienen calificación
+  const allRated = members.every(m => {
+    const r = DB.getRating(currentDay, m.id);
+    return r && r.score !== undefined && r.score > 0;
+  });
+  
+  const dayName = DAYS[currentDay];
+  
+  if (allRated) {
+    btn.disabled = false;
+    btn.classList.remove('disabled');
+    btn.classList.add('ready');
+    
+    if (currentDay === 6) {
+      text.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        🎉 Finalizar Semana y Exportar
+      `;
+      hint.textContent = '¡Domingo completo! Al finalizar se enviará a Discord y se reiniciará la semana';
+      btn.classList.add('sunday');
+    } else {
+      text.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Finalizar ${dayName}
+      `;
+      hint.textContent = `Todas las calificaciones de ${dayName} están completas`;
+    }
+  } else {
+    btn.disabled = true;
+    btn.classList.add('disabled');
+    btn.classList.remove('ready', 'sunday');
+    text.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      Finalizar ${dayName}
+    `;
+    
+    const pending = members.filter(m => {
+      const r = DB.getRating(currentDay, m.id);
+      return !r || !r.score || r.score === 0;
+    }).length;
+    
+    hint.textContent = `Faltan ${pending} miembro${pending !== 1 ? 's' : ''} por calificar en ${dayName}`;
+  }
+}
+
+async function finalizeDay() {
+  const members = DB.getMembers();
+  
+  // Verificar que todos estén calificados
+  const allRated = members.every(m => {
+    const r = DB.getRating(currentDay, m.id);
+    return r && r.score !== undefined && r.score > 0;
+  });
+  
+  if (!allRated) {
+    showToast('Completa todas las calificaciones primero', 'error');
+    return;
+  }
+  
+  const dayName = DAYS[currentDay];
+  
+  // Si es domingo, exportar y reiniciar
+  if (currentDay === 6) {
+    if (!confirm('¿Finalizar la semana? Se enviará el reporte a Discord y se reiniciará para la próxima semana.')) {
+      return;
+    }
+    
+    showToast('🎉 Finalizando semana...', 'success');
+    
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Exportar a Discord
+    const weekKey = DB.getCurrentWeekKey();
+    const weekData = {
+      members: DB.getMembers(),
+      ratings: DB.getWeekRatings(weekKey)
+    };
+    
+    try {
+      await DB.sendWeeklyReportToDiscord(weekKey, weekData);
+      showToast('✅ Reporte enviado a Discord', 'success');
+    } catch (error) {
+      console.error('Error al enviar a Discord:', error);
+      showToast('⚠️ Error al enviar a Discord', 'error');
+    }
+    
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Exportar JSON automáticamente
+    const data = DB.exportAll();
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup-${weekKey}-completo.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showToast('💾 Backup descargado', 'success');
+    
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Archivar la semana actual
+    DB.archiveCurrentWeek();
+    
+    showToast('🎉 ¡Nueva semana iniciada!', 'success');
+    
+    // Reiniciar interfaz
+    currentDay = 0;
+    renderDaysTabs();
+    renderRatingGrid();
+    renderSummary();
+    renderMembers();
+    updateFinalizeDayButton();
+    
+    if (document.getElementById('tabla').classList.contains('active')) {
+      renderTable();
+    }
+    
+  } else {
+    // Si no es domingo, solo confirmar y avanzar al siguiente día
+    showToast(`✅ ${dayName} finalizado`, 'success');
+    
+    // Avanzar al siguiente día automáticamente
+    if (currentDay < 6) {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      currentDay++;
+      renderDaysTabs();
+      renderRatingGrid();
+      updateFinalizeDayButton();
+      showToast(`📅 Ahora en ${DAYS[currentDay]}`, 'success');
+    }
+  }
+}
+
+function renderRatingGrid() {
+  const grid = document.getElementById('ratingGrid');
+  let members = DB.getMembers();
+  if (members.length === 0) {
+    grid.innerHTML = '<p style="color:var(--muted)">Añade miembros primero.</p>';
+    return;
+  }
+
+  // Ordenar miembros: primero por rango (mayor a menor), luego por promedio semanal
+  const membersWithAvg = members.map(m => {
+    const scores = [];
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      if (r && r.score) scores.push(r.score);
+    }
+    const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length) : 0;
+    return { ...m, avgScore: avg };
+  });
+
+  // Ordenar: primero por rango descendente (5->0), luego por promedio descendente
+  membersWithAvg.sort((a, b) => {
+    if (b.rank !== a.rank) return b.rank - a.rank;
+    return b.avgScore - a.avgScore;
+  });
+
+  grid.innerHTML = membersWithAvg.map(m => {
+    const r = DB.getRating(currentDay, m.id) || {};
+    const score = r.score || 0;
+    const note  = r.note  || '';
+    const ok    = r.ok    || false;
+    const rank  = window.RANKS[m.rank] || window.RANKS[0];
+
+    const scoreBtns = [1,2,3,4,5,6,7,8,9,10].map(n =>
+      `<button class="${score === n ? 'selected' : ''}" onclick="setScore(${m.id}, ${n})">${n}</button>`
+    ).join('');
+
+    return `
+    <div class="rating-row">
+      <div style="min-width:140px">
+        <div class="member-name">${m.name}</div>
+        <div class="member-sub" style="color:${rank.color}">${rank.label}${m.dept ? ' · ' + m.dept : ''}</div>
+      </div>
+      <div class="score-btns">${scoreBtns}</div>
+      <div class="note-area">
+        <input type="text" placeholder="Nota de mejora..." value="${note}"
+          id="note-${m.id}" oninput="saveNote(${m.id})"/>
+        <button class="btn-sm ${ok ? 'badge-ok' : ''}" onclick="toggleOk(${m.id})">
+          ${ok ? '✅ Todo bien' : 'Todo bien'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+async function setScore(memberId, score) {
+  const note = document.getElementById('note-' + memberId)?.value || '';
+  const r = DB.getRating(currentDay, memberId) || {};
+  const ok = r.ok || false;
+  DB.setRating(currentDay, memberId, score, note, ok);
+  renderRatingGrid();
+  renderDaysTabs();
+  renderSummary();
+  updateFinalizeDayButton();
+  showToast('Calificación guardada', 'success');
+}
+
+function saveNote(memberId) {
+  const note = document.getElementById('note-' + memberId).value;
+  const r = DB.getRating(currentDay, memberId) || {};
+  const score = r.score || 0;
+  const ok = r.ok || false;
+  DB.setRating(currentDay, memberId, score, note, ok);
+}
+
+function toggleOk(memberId) {
+  const note = document.getElementById('note-' + memberId)?.value || '';
+  const r = DB.getRating(currentDay, memberId) || {};
+  const score = r.score || 0;
+  DB.setRating(currentDay, memberId, score, note, !r.ok);
+  renderRatingGrid();
+}
+
+// ═══════════════════════════════════════════════════
+//  ESTADÍSTICAS Y GRÁFICOS
+// ═══════════════════════════════════════════════════
+function renderStats() {
+  const grid = document.getElementById('statsGrid');
+  let members = DB.getMembers();
+  if (members.length === 0) {
+    grid.innerHTML = '<p style="color:var(--muted)">No hay miembros.</p>';
+    return;
+  }
+
+  // Ordenar miembros: primero por rango (mayor a menor), luego por promedio
+  const membersWithAvg = members.map(m => {
+    const scores = [];
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      if (r && r.score) scores.push(r.score);
+    }
+    const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length) : 0;
+    return { ...m, avgScore: avg };
+  });
+
+  // Ordenar: primero por rango descendente (5->0), luego por promedio descendente
+  membersWithAvg.sort((a, b) => {
+    if (b.rank !== a.rank) return b.rank - a.rank;
+    return b.avgScore - a.avgScore;
+  });
+
+  grid.innerHTML = membersWithAvg.map(m => {
+    const rank = window.RANKS[m.rank] || window.RANKS[0];
+    const scores = [];
+    const dayBlocks = DAYS.map((d, i) => {
+      const r = DB.getRating(i, m.id);
+      const s = r ? r.score : null;
+      if (s) scores.push(s);
+      return `
+        <div class="stat-day">
+          <div class="day-label">${d.substring(0,3)}</div>
+          <div class="day-score">${s || '—'}</div>
+          ${r && r.ok   ? '<div style="font-size:0.7rem;color:#4caf50">✅</div>' : ''}
+          ${r && r.note ? `<div style="font-size:0.7rem;color:#f0c040" title="${r.note}">📝</div>` : ''}
+        </div>`;
+    }).join('');
+
+    const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : '—';
+    
+    // Determinar si es el top de su rango
+    const sameRankMembers = membersWithAvg.filter(mem => mem.rank === m.rank);
+    const isTopOfRank = sameRankMembers[0].id === m.id && m.avgScore > 0 && sameRankMembers.length > 1;
+    
+    const topBadge = isTopOfRank ? `<span class="top-rank-badge">⭐ Top ${rank.label}</span>` : '';
+
+    return `
+    <div class="stat-card ${isTopOfRank ? 'top-rank-card' : ''}">
+      <div class="stat-card-header">
+        <h3>${m.name} <span style="font-size:0.75rem;font-weight:400;color:${rank.color}">${rank.label}</span>
+          ${m.dept ? `<span style="font-size:0.75rem;font-weight:400;color:var(--muted)"> · ${m.dept}</span>` : ''}
+          ${m.ic   ? `<span style="font-size:0.72rem;font-weight:400;color:var(--muted);font-family:monospace"> ${m.ic}</span>` : ''}
+          ${topBadge}
+        </h3>
+        <span class="avg-badge ${isTopOfRank ? 'top-badge' : ''}">${avg}</span>
+      </div>
+      <div class="stat-days">${dayBlocks}</div>
+      <div class="chart-wrap">
+        <canvas id="chart-${m.id}" class="chart"></canvas>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Renderizar mini gráficos
+  membersWithAvg.forEach(m => {
+    const scores = [];
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      scores.push(r ? r.score || 0 : 0);
+    }
+    renderMemberChart('chart-' + m.id, scores);
+  });
+}
+
+function renderMemberChart(canvasId, scores) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  
+  const memberId = parseInt(canvasId.split('-')[1]);
+  const member = DB.getMember(memberId);
+  const rank = window.RANKS[member.rank] || window.RANKS[0];
+  
+  // Destruir gráfico anterior si existe
+  if (canvas.chart) {
+    canvas.chart.destroy();
+  }
+  
+  const ctx = canvas.getContext('2d');
+  canvas.chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+      datasets: [{
+        label: 'Puntuación',
+        data: scores,
+        borderColor: rank.color,
+        backgroundColor: rank.color + '20',
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: rank.color,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(13,13,31,0.95)',
+          titleColor: '#fff',
+          bodyColor: rank.color,
+          borderColor: rank.color,
+          borderWidth: 1,
+          padding: 10,
+          displayColors: false,
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y > 0 ? context.parsed.y + '/10' : 'Sin evaluar';
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 10,
+          ticks: {
+            color: '#555570',
+            stepSize: 2,
+            font: { size: 10 }
+          },
+          grid: {
+            color: 'rgba(30,30,56,0.5)',
+            drawBorder: false
+          }
+        },
+        x: {
+          ticks: {
+            color: '#555570',
+            font: { size: 10 }
+          },
+          grid: {
+            display: false
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderGlobalChart() {
+  const canvas = document.getElementById('globalChart');
+  if (!canvas) return;
+  
+  const members = DB.getMembers();
+  if (members.length === 0) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'var(--muted)';
+    ctx.font = '14px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('No hay datos', canvas.width/2, canvas.height/2);
+    return;
+  }
+
+  const dayAvgs = [];
+  for (let d = 0; d < 7; d++) {
+    let sum = 0, count = 0;
+    members.forEach(m => {
+      const r = DB.getRating(d, m.id);
+      if (r && r.score) { sum += r.score; count++; }
+    });
+    dayAvgs.push(count > 0 ? parseFloat((sum / count).toFixed(1)) : 0);
+  }
+
+  // Destruir gráfico anterior si existe
+  if (canvas.chart) {
+    canvas.chart.destroy();
+  }
+
+  const ctx = canvas.getContext('2d');
+  canvas.chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+      datasets: [{
+        label: 'Media Global',
+        data: dayAvgs,
+        borderColor: '#7c6af7',
+        backgroundColor: 'rgba(124,106,247,0.1)',
+        borderWidth: 4,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 6,
+        pointHoverRadius: 9,
+        pointBackgroundColor: '#00d4ff',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: {
+            color: '#e0e0f0',
+            font: { size: 12, weight: '600' },
+            padding: 15,
+            usePointStyle: true
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(13,13,31,0.95)',
+          titleColor: '#fff',
+          bodyColor: '#7c6af7',
+          borderColor: '#7c6af7',
+          borderWidth: 2,
+          padding: 12,
+          displayColors: true,
+          callbacks: {
+            label: function(context) {
+              return 'Media: ' + context.parsed.y + '/10';
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 10,
+          ticks: {
+            color: '#e0e0f0',
+            stepSize: 1,
+            font: { size: 12 },
+            callback: function(value) {
+              return value + '/10';
+            }
+          },
+          grid: {
+            color: 'rgba(30,30,56,0.5)',
+            drawBorder: false
+          }
+        },
+        x: {
+          ticks: {
+            color: '#e0e0f0',
+            font: { size: 12 }
+          },
+          grid: {
+            color: 'rgba(30,30,56,0.3)',
+            drawBorder: false
+          }
+        }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  TABLA GENERAL
+// ═══════════════════════════════════════════════════
+let currentTableFilter = 'all';
+
+function filterTable(filter) {
+  currentTableFilter = filter;
+  document.querySelectorAll('.table-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('teamTableBody');
+  const summary = document.getElementById('tableSummary');
+  let members = DB.getMembers();
+  
+  // Aplicar filtro
+  if (currentTableFilter !== 'all') {
+    members = members.filter(m => m.dept === currentTableFilter);
+  }
+  
+  if (members.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:2rem;color:var(--muted)">No hay miembros para mostrar</td></tr>';
+    summary.innerHTML = '';
+    return;
+  }
+  
+  // Calcular datos de cada miembro
+  const membersData = members.map(m => {
+    const scores = [];
+    const dayScores = [];
+    for (let d = 0; d < 7; d++) {
+      const r = DB.getRating(d, m.id);
+      const score = r && r.score ? r.score : 0;
+      dayScores.push({ score, note: r?.note, ok: r?.ok });
+      if (score > 0) scores.push(score);
+    }
+    const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length) : 0;
+    return { ...m, avgScore: avg, dayScores, daysEvaluated: scores.length };
+  });
+  
+  // Ordenar según selección
+  const sortBy = document.getElementById('sortTable').value;
+  membersData.sort((a, b) => {
+    switch(sortBy) {
+      case 'rank':
+        if (b.rank !== a.rank) return b.rank - a.rank;
+        return b.avgScore - a.avgScore;
+      case 'avg':
+        return b.avgScore - a.avgScore;
+      case 'name':
+        return a.name.localeCompare(b.name);
+      case 'dept':
+        if (a.dept !== b.dept) return (a.dept || '').localeCompare(b.dept || '');
+        return b.avgScore - a.avgScore;
+      default:
+        return 0;
+    }
+  });
+  
+  // Renderizar filas
+  tbody.innerHTML = membersData.map((m, idx) => {
+    const rank = window.RANKS[m.rank] || window.RANKS[0];
+    const avgClass = m.avgScore >= 9 ? 'excellent' : m.avgScore >= 7 ? 'good' : m.avgScore >= 5 ? 'average' : 'low';
+    const progressPercent = (m.daysEvaluated / 7 * 100).toFixed(0);
+    
+    // Medalla para top 3
+    let medal = '';
+    if (idx === 0) medal = '🥇';
+    else if (idx === 1) medal = '🥈';
+    else if (idx === 2) medal = '🥉';
+    
+    return `
+      <tr class="table-row ${idx < 3 ? 'top-row' : ''}" style="animation-delay:${idx * 0.03}s">
+        <td class="td-pos">${medal || (idx + 1)}</td>
+        <td class="td-name">
+          <div class="table-member-info">
+            <div class="table-avatar">${m.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase()}</div>
+            <div>
+              <div class="table-member-name">${m.name}</div>
+              ${m.ic ? `<div class="table-member-id">${m.ic}</div>` : ''}
+            </div>
+          </div>
+        </td>
+        <td class="td-rank">
+          <span class="table-rank-badge" style="color:${rank.color};border-color:${rank.color}40;background:${rank.color}15">
+            ${rank.label}
+          </span>
+        </td>
+        <td class="td-dept">
+          ${m.dept ? `<span class="table-dept-badge">${m.dept}</span>` : '—'}
+        </td>
+        ${m.dayScores.map((d, i) => `
+          <td class="td-score ${d.score === 10 ? 'perfect' : d.score >= 8 ? 'high' : d.score >= 5 ? 'mid' : d.score > 0 ? 'low' : 'empty'}">
+            <div class="score-cell">
+              <span class="score-value">${d.score || '—'}</span>
+              ${d.ok ? '<span class="score-icon">✓</span>' : ''}
+              ${d.note ? '<span class="score-icon" title="' + d.note + '">📝</span>' : ''}
+            </div>
+          </td>
+        `).join('')}
+        <td class="td-avg ${avgClass}">
+          <span class="avg-value">${m.avgScore > 0 ? m.avgScore.toFixed(1) : '—'}</span>
+        </td>
+        <td class="td-progress">
+          <div class="progress-cell">
+            <div class="progress-bar-mini">
+              <div class="progress-fill-mini" style="width:${progressPercent}%"></div>
+            </div>
+            <span class="progress-text">${m.daysEvaluated}/7</span>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  // Calcular resumen
+  const totalMembers = membersData.length;
+  const totalScores = membersData.reduce((sum, m) => sum + m.avgScore, 0);
+  const globalAvg = totalMembers > 0 ? (totalScores / totalMembers).toFixed(1) : 0;
+  const completed = membersData.filter(m => m.daysEvaluated === 7).length;
+  const excellent = membersData.filter(m => m.avgScore >= 9).length;
+  const good = membersData.filter(m => m.avgScore >= 7 && m.avgScore < 9).length;
+  
+  summary.innerHTML = `
+    <div class="summary-stats">
+      <div class="summary-stat">
+        <div class="summary-stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <div class="summary-stat-content">
+          <div class="summary-stat-label">Total Miembros</div>
+          <div class="summary-stat-value">${totalMembers}</div>
+        </div>
+      </div>
+      
+      <div class="summary-stat">
+        <div class="summary-stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div class="summary-stat-content">
+          <div class="summary-stat-label">Media Global</div>
+          <div class="summary-stat-value">${globalAvg}/10</div>
+        </div>
+      </div>
+      
+      <div class="summary-stat">
+        <div class="summary-stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="summary-stat-content">
+          <div class="summary-stat-label">Semana Completa</div>
+          <div class="summary-stat-value">${completed}/${totalMembers}</div>
+        </div>
+      </div>
+      
+      <div class="summary-stat">
+        <div class="summary-stat-icon">⭐</div>
+        <div class="summary-stat-content">
+          <div class="summary-stat-label">Excelentes (≥9)</div>
+          <div class="summary-stat-value">${excellent}</div>
+        </div>
+      </div>
+      
+      <div class="summary-stat">
+        <div class="summary-stat-icon">✓</div>
+        <div class="summary-stat-content">
+          <div class="summary-stat-label">Buenos (≥7)</div>
+          <div class="summary-stat-value">${good}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+//  HISTORIAL
+// ═══════════════════════════════════════════════════
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const history = DB.getHistory();
+  if (history.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <p>No hay historial aún.</p>
+      </div>`;
+    return;
+  }
+  
+  list.innerHTML = history.map((h, idx) => {
+    let totalScore = 0, totalEntries = 0;
+    const memberDetails = [];
+    
+    // Calcular estadísticas por miembro
+    h.members.forEach(m => {
+      const scores = [];
+      const dayDetails = [];
+      
+      for (let d = 0; d < 7; d++) {
+        const dayRatings = h.ratings[d] || {};
+        const r = dayRatings[m.id];
+        if (r && r.score) {
+          scores.push(r.score);
+          totalScore += r.score;
+          totalEntries++;
+          dayDetails.push({
+            day: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][d],
+            score: r.score,
+            note: r.note,
+            ok: r.ok
+          });
+        }
+      }
+      
+      const avg = scores.length > 0 ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : '—';
+      const rank = window.RANKS[m.rank] || window.RANKS[0];
+      
+      memberDetails.push({
+        name: m.name,
+        rank: rank,
+        dept: m.dept,
+        ic: m.ic,
+        avg: avg,
+        scores: scores,
+        dayDetails: dayDetails,
+        daysEvaluated: scores.length
+      });
+    });
+    
+    const globalAvg = totalEntries > 0 ? (totalScore / totalEntries).toFixed(1) : '—';
+    
+    // Ordenar por promedio
+    memberDetails.sort((a, b) => parseFloat(b.avg) - parseFloat(a.avg));
+    
+    return `
+    <div class="history-card" style="animation-delay:${idx * 0.08}s">
+      <div class="history-header" onclick="toggleHistoryDetails('history-${idx}')">
+        <div class="history-week-info">
+          <span class="history-week">📅 Semana ${h.week}</span>
+          <span class="history-avg">Media: ${globalAvg}/10</span>
+        </div>
+        <div class="history-summary">
+          <span>${h.members?.length || 0} miembros</span>
+          <span>${totalEntries} evaluaciones</span>
+          <span class="history-toggle" id="toggle-history-${idx}">▼</span>
+        </div>
+      </div>
+      
+      <div class="history-details" id="history-${idx}" style="display:none;">
+        <div class="history-members-grid">
+          ${memberDetails.map((m, mIdx) => `
+            <div class="history-member-card" style="animation-delay:${mIdx * 0.05}s">
+              <div class="history-member-header">
+                <div class="history-member-avatar">${m.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase()}</div>
+                <div class="history-member-info">
+                  <div class="history-member-name">${m.name}</div>
+                  <div class="history-member-meta">
+                    <span style="color:${m.rank.color}">${m.rank.label}</span>
+                    ${m.dept ? `<span>· ${m.dept}</span>` : ''}
+                    ${m.ic ? `<span>· ${m.ic}</span>` : ''}
+                  </div>
+                </div>
+                <div class="history-member-avg">${m.avg}</div>
+              </div>
+              
+              <div class="history-days-grid">
+                ${m.dayDetails.map(d => `
+                  <div class="history-day-item ${d.score === 10 ? 'perfect-score' : ''}">
+                    <div class="history-day-label">${d.day}</div>
+                    <div class="history-day-score">${d.score}/10</div>
+                    ${d.ok ? '<div class="history-day-badge">✅</div>' : ''}
+                    ${d.note ? `<div class="history-day-note" title="${d.note}">📝</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              
+              ${m.scores.length === 7 ? '<div class="history-complete-badge">✨ Semana completa</div>' : ''}
+              ${m.scores.every(s => s === 10) ? '<div class="history-perfect-badge">🏆 Perfecto 10/10</div>' : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHistoryDetails(id) {
+  const details = document.getElementById(id);
+  const toggle = document.getElementById('toggle-' + id);
+  
+  if (details.style.display === 'none') {
+    details.style.display = 'block';
+    toggle.textContent = '▲';
+    toggle.style.transform = 'rotate(180deg)';
+  } else {
+    details.style.display = 'none';
+    toggle.textContent = '▼';
+    toggle.style.transform = 'rotate(0deg)';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  BACKUP CON DESCARGA AUTOMÁTICA
+// ═══════════════════════════════════════════════════
+function exportData() {
+  const data = DB.exportAll();
+  document.getElementById('exportText').value = data;
+  
+  // Descargar automáticamente
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup-${DB.getCurrentWeekKey()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  showToast('Backup descargado', 'success');
+}
+
+function copyExport() {
+  const textarea = document.getElementById('exportText');
+  textarea.select();
+  document.execCommand('copy');
+  showToast('Copiado al portapapeles', 'success');
+}
+
+function importData() {
+  const json = document.getElementById('importText').value.trim();
+  if (!json) { showToast('Introduce JSON primero', 'error'); return; }
+  if (!confirm('¿Importar datos? Esto sobrescribirá los datos actuales.')) return;
+  const ok = DB.importAll(json);
+  if (ok) {
+    showToast('Datos importados', 'success');
+    init();
+  } else {
+    showToast('JSON inválido', 'error');
+  }
+}
+
+function clearAllData() {
+  if (!confirm('¿Borrar TODOS los datos? Esto no se puede deshacer.')) return;
+  localStorage.clear();
+  showToast('Datos borrados', 'success');
+  init();
+}
+
+async function sendDiscordReport() {
+  const weekKey = DB.getCurrentWeekKey();
+  const weekData = {
+    members: DB.getMembers(),
+    ratings: DB.getWeekRatings(weekKey)
+  };
+  
+  if (weekData.members.length === 0) {
+    showToast('No hay miembros para enviar', 'error');
+    return;
+  }
+  
+  showToast('Enviando reporte a Discord...', 'success');
+  
+  try {
+    await DB.sendWeeklyReportToDiscord(weekKey, weekData);
+    showToast('Reporte enviado a Discord ✅', 'success');
+  } catch (error) {
+    console.error('Error:', error);
+    showToast('Error al enviar reporte ❌', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + type;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// DEBUG: Función para verificar el estado de la base de datos
+// Ejecuta en consola: debugDB()
+function debugDB() {
+  console.group('🔍 Debug Base de Datos');
+  
+  const members = DB.getMembers();
+  console.log('Total miembros:', members.length);
+  console.table(members);
+  
+  const memberIndex = JSON.parse(localStorage.getItem('members_index') || '[]');
+  console.log('Índice de miembros:', memberIndex);
+  
+  console.log('\n📦 Claves en localStorage:');
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('member:')) {
+      console.log(`  ${key}:`, localStorage.getItem(key));
+    }
+  }
+  
+  console.log('\n🎯 RANKS disponibles:', window.RANKS);
+  console.log('Filtro actual:', currentFilter);
+  
+  console.groupEnd();
+  
+  return {
+    members,
+    memberIndex,
+    ranks: window.RANKS,
+    currentFilter
+  };
+}
+
+// ═══════════════════════════════════════════════════
+//  PANEL DE ADMINISTRADOR
+// ═══════════════════════════════════════════════════
+
+// Actualizar información del panel de admin
+function updateAdminPanel() {
+  // Información de semana y día
+  document.getElementById('adminCurrentWeek').textContent = DB.getCurrentWeekKey();
+  document.getElementById('adminCurrentDay').textContent = DAYS[currentDay];
+  
+  // Estadísticas del sistema
+  const members = DB.getMembers();
+  document.getElementById('adminTotalMembers').textContent = members.length;
+  
+  // Contar calificaciones totales
+  let totalRatings = 0;
+  const weekRatings = DB.getWeekRatings();
+  Object.values(weekRatings).forEach(day => {
+    totalRatings += Object.keys(day).length;
+  });
+  document.getElementById('adminTotalRatings').textContent = totalRatings;
+  
+  // Semanas archivadas
+  const history = DB.getHistory();
+  document.getElementById('adminWeeksArchived').textContent = history.length;
+  
+  // Calcular almacenamiento usado
+  let storageSize = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    const value = localStorage.getItem(key);
+    storageSize += key.length + value.length;
+  }
+  const storageMB = (storageSize / 1024).toFixed(2);
+  document.getElementById('adminStorageUsed').textContent = storageMB + ' KB';
+}
+
+// Abrir modal de cambio de día
+function openChangeDayModal() {
+  document.getElementById('currentDayDisplay').textContent = DAYS[currentDay];
+  document.getElementById('changeDayModal').classList.add('open');
+  
+  // Marcar el día actual
+  const buttons = document.querySelectorAll('.day-select-btn');
+  buttons.forEach((btn, idx) => {
+    if (idx === currentDay) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+function closeChangeDayModal() {
+  document.getElementById('changeDayModal').classList.remove('open');
+}
+
+function closeChangeDayModalOutside(event) {
+  if (event.target.id === 'changeDayModal') {
+    closeChangeDayModal();
+  }
+}
+
+// Seleccionar día
+function selectDay(dayIndex) {
+  currentDay = dayIndex;
+  document.getElementById('currentDayDisplay').textContent = DAYS[currentDay];
+  
+  // Actualizar botones
+  const buttons = document.querySelectorAll('.day-select-btn');
+  buttons.forEach((btn, idx) => {
+    if (idx === dayIndex) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+  
+  // Actualizar interfaz
+  renderDaysTabs();
+  renderRatingGrid();
+  updateFinalizeDayButton();
+  renderSummary();
+  
+  showToast(`📅 Cambiado a ${DAYS[dayIndex]}`, 'success');
+  
+  // Cerrar modal después de un momento
+  setTimeout(() => {
+    closeChangeDayModal();
+  }, 800);
+}
+
+// Confirmar reinicio de semana
+function confirmResetWeek() {
+  if (!confirm('⚠️ ¿Estás seguro de reiniciar la semana?\n\nEsto archivará la semana actual y limpiará todas las calificaciones.\n\nEsta acción NO se puede deshacer.')) {
+    return;
+  }
+  
+  if (!confirm('🔴 ÚLTIMA CONFIRMACIÓN\n\n¿Realmente deseas reiniciar la semana?')) {
+    return;
+  }
+  
+  resetWeek();
+}
+
+function resetWeek() {
+  showToast('🔄 Reiniciando semana...', 'success');
+  
+  // Archivar semana actual
+  DB.archiveCurrentWeek();
+  
+  // Reiniciar al lunes
+  currentDay = 0;
+  
+  // Actualizar toda la interfaz
+  renderDaysTabs();
+  renderRatingGrid();
+  updateFinalizeDayButton();
+  renderSummary();
+  renderMembers();
+  updateAdminPanel();
+  
+  if (document.getElementById('tabla').classList.contains('active')) {
+    renderTable();
+  }
+  
+  showToast('✅ Semana reiniciada correctamente', 'success');
+}
+
+// Guardar configuración
+function saveConfig() {
+  const minScore = parseInt(document.getElementById('configMinScore').value);
+  const maxScore = parseInt(document.getElementById('configMaxScore').value);
+  const passThreshold = parseInt(document.getElementById('configPassThreshold').value);
+  
+  if (minScore >= maxScore) {
+    showToast('❌ El mínimo debe ser menor que el máximo', 'error');
+    return;
+  }
+  
+  if (passThreshold < minScore || passThreshold > maxScore) {
+    showToast('❌ El umbral debe estar entre el mínimo y máximo', 'error');
+    return;
+  }
+  
+  // Guardar en localStorage
+  localStorage.setItem('config_minScore', minScore);
+  localStorage.setItem('config_maxScore', maxScore);
+  localStorage.setItem('config_passThreshold', passThreshold);
+  
+  showToast('✅ Configuración guardada', 'success');
+}
+
+// Restaurar configuración predeterminada
+function resetConfig() {
+  document.getElementById('configMinScore').value = 1;
+  document.getElementById('configMaxScore').value = 10;
+  document.getElementById('configPassThreshold').value = 6;
+  
+  localStorage.removeItem('config_minScore');
+  localStorage.removeItem('config_maxScore');
+  localStorage.removeItem('config_passThreshold');
+  
+  showToast('✅ Configuración restaurada', 'success');
+}
+
+// Cargar configuración al iniciar
+function loadConfig() {
+  const minScore = localStorage.getItem('config_minScore') || 1;
+  const maxScore = localStorage.getItem('config_maxScore') || 10;
+  const passThreshold = localStorage.getItem('config_passThreshold') || 6;
+  
+  document.getElementById('configMinScore').value = minScore;
+  document.getElementById('configMaxScore').value = maxScore;
+  document.getElementById('configPassThreshold').value = passThreshold;
+}
+
+// Forzar exportación de semana actual
+function forceExportWeek() {
+  const weekKey = DB.getCurrentWeekKey();
+  const data = DB.exportAll();
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `export-${weekKey}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  showToast('💾 Semana exportada', 'success');
+}
+
+// Probar webhook de Discord
+async function sendTestDiscord() {
+  showToast('📤 Enviando mensaje de prueba...', 'success');
+  
+  const webhookURL = 'https://discordapp.com/api/webhooks/1498440706899837018/sXsMwSUAPw9viUpLKgjbg5sJD0FXPO57OifgtykfQDnHrrDzbZ6fy0LU9ITXMMcVotoG';
+  
+  try {
+    const response = await fetch(webhookURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: 'Panel de Seguimiento',
+        embeds: [{
+          title: '🧪 Mensaje de Prueba',
+          description: 'Este es un mensaje de prueba del Panel de Administrador',
+          color: 0x7c6af7,
+          fields: [
+            {
+              name: '✅ Estado',
+              value: 'Webhook funcionando correctamente',
+              inline: false
+            },
+            {
+              name: '📅 Fecha',
+              value: new Date().toLocaleString('es-ES'),
+              inline: false
+            }
+          ],
+          timestamp: new Date().toISOString(),
+          footer: {
+            text: 'Panel de Seguimiento AZ'
+          }
+        }]
+      })
+    });
+    
+    if (response.ok) {
+      showToast('✅ Mensaje enviado a Discord', 'success');
+    } else {
+      showToast('❌ Error al enviar mensaje', 'error');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    showToast('❌ Error de conexión', 'error');
+  }
+}
+
+// Limpiar caché
+function clearCache() {
+  if (!confirm('¿Limpiar caché del navegador?\n\nEsto no afectará los datos guardados.')) {
+    return;
+  }
+  
+  // Limpiar caché de gráficos
+  if (globalChart) {
+    globalChart.destroy();
+    globalChart = null;
+  }
+  
+  showToast('✅ Caché limpiado', 'success');
+}
+
+// Recalcular estadísticas
+function recalculateStats() {
+  showToast('🔄 Recalculando...', 'success');
+  
+  renderSummary();
+  renderMembers();
+  updateAdminPanel();
+  
+  if (document.getElementById('estadisticas').classList.contains('active')) {
+    renderStats();
+  }
+  
+  if (document.getElementById('tabla').classList.contains('active')) {
+    renderTable();
+  }
+  
+  showToast('✅ Estadísticas actualizadas', 'success');
+}
+
+
+</script>
+
+</body>
+</html>
